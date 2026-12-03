@@ -3,23 +3,13 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_theme.dart';
 import '../core/constants.dart';
-import '../widgets/option_card.dart';
 import '../widgets/prayer_status_card.dart';
 import '../widgets/qibla_compass.dart';
-import 'hadith_screen.dart';
-import 'learning_screen.dart';
-import 'prayer_reminder_screen.dart';
 import 'qibla_screen.dart';
-import 'quran_screen.dart';
-import 'search_screen.dart';
-import 'services_screen.dart';
+import 'service_catalog.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  void _go(BuildContext context, Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,57 +29,8 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   const _Header(),
                   const PrayerStatusCard(),
-                  _HomeBanner(
-                    title: 'নামাজ শিক্ষা',
-                    subtitle: 'শিক্ষামূলক ভিডিও, ইউটিউব ও PDF',
-                    icon: Icons.school_rounded,
-                    color: Colors.teal.shade600,
-                    onTap: () => _go(context, const LearningScreen()),
-                  ),
-                  _HomeBanner(
-                    title: 'সকল সেবা',
-                    subtitle: 'ক্যালেন্ডার, সেটিংস ও আরও সেবা',
-                    icon: Icons.apps_rounded,
-                    color: Colors.indigo.shade400,
-                    onTap: () => _go(context, const ServicesScreen()),
-                  ),
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    padding: const EdgeInsets.all(18),
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    children: [
-                      OptionCard(
-                        title: 'নামাজ রিমাইন্ডার',
-                        icon: Icons.access_time_filled_rounded,
-                        color: Colors.amber.shade800,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const PrayerReminderScreen()),
-                        ),
-                      ),
-                      OptionCard(
-                        title: 'কুরআন',
-                        icon: Icons.menu_book_rounded,
-                        color: Colors.green.shade700,
-                        onTap: () => _go(context, const QuranScreen()),
-                      ),
-                      OptionCard(
-                        title: 'হাদিস',
-                        icon: Icons.library_books_rounded,
-                        color: Colors.blue.shade800,
-                        onTap: () => _go(context, const HadithScreen()),
-                      ),
-                      OptionCard(
-                        title: 'অনুসন্ধান',
-                        icon: Icons.search_rounded,
-                        color: Colors.purple.shade700,
-                        onTap: () => _go(context, const SearchScreen()),
-                      ),
-                    ],
-                  ),
+                  const _Services(),
+                  const SizedBox(height: 64),
                 ],
               ),
             ),
@@ -110,64 +51,53 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HomeBanner extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _HomeBanner({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
+/// হোমের নিচের অংশ: প্রধান সেবার বড় কার্ড, তারপর অংশ ধরে সব সেবার কার্ড।
+class _Services extends StatelessWidget {
+  const _Services();
 
   @override
   Widget build(BuildContext context) {
-    final dark = isDarkTheme(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: dark ? AppColors.darkSurface : Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: dark ? Border.all(color: AppColors.gold.withOpacity(0.35)) : null,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: color.withOpacity(0.16),
-                child: Icon(icon, color: color, size: 30),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.subtle)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.subtle),
-            ],
+    final sections = buildServiceSections();
+    final featured = [
+      for (final s in sections)
+        for (final i in s.items)
+          if (i.featured) i,
+    ];
+
+    final featuredRows = <Widget>[];
+    for (var i = 0; i < featured.length; i += 2) {
+      final a = featured[i];
+      final b = i + 1 < featured.length ? featured[i + 1] : null;
+      featuredRows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: FeatureCard(item: a)),
+                const SizedBox(width: 12),
+                Expanded(child: b == null ? const SizedBox() : FeatureCard(item: b)),
+              ],
+            ),
           ),
         ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ...featuredRows,
+          for (final s in sections) ...[
+            if (s.items.any((i) => !i.featured)) ...[
+              ServiceSectionHeader(title: s.title, color: s.color),
+              ServiceGrid(items: [for (final i in s.items) if (!i.featured) i]),
+            ],
+          ],
+        ],
       ),
     );
   }
