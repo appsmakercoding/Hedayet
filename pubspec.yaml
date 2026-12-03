@@ -1,7 +1,7 @@
 name: hedayet
 description: "হেদায়েত - নামাজ, কুরআন ও হাদিসের অ্যাপ।"
 publish_to: 'none'
-version: 1.0.0+5
+version: 1.0.0+7
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -33,6 +33,8 @@ flutter:
   # অ্যাপের ভেতরে ছবি ব্যবহারের জন্য অ্যাসেট পাথ
   assets:
     - assets/images/home_header.png
+    - assets/images/home_light.jpg
+    - assets/images/home_dark.jpg
     - assets/azan/
 
 flutter_launcher_icons:
