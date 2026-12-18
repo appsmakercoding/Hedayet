@@ -1,19 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_colors.dart';
 import '../core/app_theme.dart';
-import '../core/constants.dart';
+import '../widgets/home_hero.dart';
 import '../widgets/prayer_status_card.dart';
-import '../widgets/qibla_compass.dart';
+import 'learning_screen.dart';
+import 'prayer_reminder_screen.dart';
 import 'qibla_screen.dart';
+import 'quran_screen.dart';
 import 'service_catalog.dart';
+import 'services_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  void _open(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // ছবির ওপর স্ট্যাটাস বারের আইকন সাদা ও পটভূমি স্বচ্ছ
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
       floatingActionButton: FloatingActionButton.small(
         tooltip: 'ডার্ক / লাইট মোড',
         backgroundColor: AppColors.primaryGreen,
@@ -27,8 +39,27 @@ class HomeScreen extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const _Header(),
-                  const PrayerStatusCard(),
+                  HomeHero(
+                    onMenu: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ServicesScreen()),
+                    ),
+                    onBell: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const PrayerReminderScreen()),
+                    ),
+                    actions: [
+                      HomeHeroAction('কুরআন', 'তিলাওয়াত করুন', Icons.menu_book_rounded,
+                          () => _open(context, const QuranScreen())),
+                      HomeHeroAction('নামাজ', 'নামাজের নিয়ম', Icons.mosque_rounded,
+                          () => _open(context, const LearningScreen())),
+                      HomeHeroAction('কিবলা', 'কিবলা নির্ণয়', Icons.explore_rounded,
+                          () => _open(context, const QiblaScreen())),
+                      HomeHeroAction('সেটিংস', 'অ্যাপ সেটিংস', Icons.settings_rounded,
+                          () => _open(context, const SettingsScreen())),
+                    ],
+                  ),
+                  const PrayerStatusCard(showHeader: false),
                   const _Services(),
                   const SizedBox(height: 64),
                 ],
@@ -41,11 +72,12 @@ class HomeScreen extends StatelessWidget {
               padding: EdgeInsets.only(top: 4, bottom: 10),
               child: Text(
                 'Powered By Hasan',
-                style: TextStyle(fontSize: 12, letterSpacing: 0.6, color: Colors.black45),
+                style: TextStyle(fontSize: 12, letterSpacing: 0.6, color: AppColors.subtle),
               ),
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -97,89 +129,6 @@ class _Services extends StatelessWidget {
               ServiceGrid(items: [for (final i in s.items) if (!i.featured) i]),
             ],
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 24, 20, 28),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.darkGreen, AppColors.primaryGreen],
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
-        ),
-      ),
-      child: Column(
-        children: [
-          const Text(
-            AppConstants.bismillah,
-            style: TextStyle(color: AppColors.gold, fontSize: 20),
-          ),
-          const SizedBox(height: 14),
-
-          // --- নতুন স্পষ্ট ও প্রিমিয়াম লোগো ডিজাইন ---
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.gold, width: 2), // গোল্ডেন বর্ডার
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: Image.asset(
-                    'assets/images/home_header.png',
-                    width: 110,
-                    height: 110,
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.high, // সর্বোচ্চ হাই-রেজোলিউশন শার্পনেস
-                  ),
-                ),
-              ),
-              const SizedBox(width: 18),
-              GestureDetector(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const QiblaScreen()),
-                ),
-                child: const QiblaCompass(size: 110, compact: true),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-          const Text(
-            AppConstants.appName,
-            style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            AppConstants.tagline,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 15),
-          ),
         ],
       ),
     );
