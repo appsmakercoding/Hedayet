@@ -33,7 +33,9 @@ String _dayLabel(DateTime t, DateTime now) {
 
 /// হোমপেজের কার্ড: বর্তমান ওয়াক্ত, পরের নামাজ, নিষিদ্ধ সময়ের কাউন্টডাউন।
 class PrayerStatusCard extends StatefulWidget {
-  const PrayerStatusCard({super.key});
+  /// false হলে উপরের সবুজ "এখন চলছে" অংশ লুকানো থাকে (নতুন হোম হেডার সেটি দেখায়)।
+  final bool showHeader;
+  const PrayerStatusCard({super.key, this.showHeader = true});
 
   @override
   State<PrayerStatusCard> createState() => _PrayerStatusCardState();
@@ -178,7 +180,7 @@ class _PrayerStatusCardState extends State<PrayerStatusCard> {
 
     return Column(
       children: [
-        _waqtHeader(cur, next, now),
+        if (widget.showHeader) _waqtHeader(cur, next, now),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
           child: Column(
